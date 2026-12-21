@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BUSTA 03 // BLUE VIRUS</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0d1526;
+      --panel-2: #111d34;
+      --border: rgba(88, 166, 255, 0.25);
+      --accent: #3b82f6;
+      --accent-bright: #60a5fa;
+      --accent-glow: rgba(59, 130, 246, 0.35);
+      --text: #e6eefc;
+      --muted: #8fa3c4;
+      --ok: #38bdf8;
+      --err: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(59, 130, 246, 0.22), transparent 55%),
+        radial-gradient(circle at 85% 90%, rgba(29, 78, 216, 0.14), transparent 50%),
+        var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(180deg, var(--panel) 0%, #09101d 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 18px 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-bright);
+      box-shadow: 0 0 10px var(--accent-bright);
+      animation: pulse 1.8s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    h1 {
+      margin: 14px 0 8px;
+      font-size: 22px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .slot {
+      height: 44px;
+      border-radius: 10px;
+      border: 1px dashed rgba(143, 163, 196, 0.32);
+      background: rgba(7, 11, 20, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ok);
+      transition: all 0.2s ease;
+    }
+
+    .slot.filled {
+      border-style: solid;
+      border-color: var(--accent-bright);
+      background: rgba(59, 130, 246, 0.16);
+      box-shadow: 0 0 16px rgba(59, 130, 246, 0.25);
+    }
+
+    .status {
+      min-height: 22px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .status.error {
+      color: #fca5a5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    button.tile {
+      height: 54px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    button.tile:active {
+      transform: scale(0.95);
+    }
+
+    button.tile.used {
+      background: rgba(59, 130, 246, 0.24);
+      border-color: var(--accent-bright);
+      color: #dbeafe;
+      pointer-events: none;
+    }
+
+    button.tile.shake {
+      border-color: var(--err);
+      background: rgba(239, 68, 68, 0.18);
+      animation: shake 0.28s linear;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+    }
+
+    button.reset {
+      background: transparent;
+      border: 1px solid rgba(143, 163, 196, 0.3);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-family: inherit;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    button.reset:hover {
+      color: var(--text);
+      border-color: var(--accent-bright);
+    }
+
+    .unlock {
+      display: none;
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(37, 99, 235, 0.16);
+      border: 1px solid rgba(96, 165, 250, 0.55);
+      box-shadow: 0 0 28px var(--accent-glow);
+      text-align: center;
+    }
+
+    .unlock.show {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .word {
+      font-size: 26px;
+      letter-spacing: 0.26em;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 0 18px rgba(96, 165, 250, 0.85);
+      margin-bottom: 8px;
+    }
+
+    .unlock p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #dbeafe;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="tag"><span class="dot"></span>Busta 03 // Decrittazione</div>
+    <h1>Segnale Attivo</h1>
+    <p class="subtitle">
+      C'è un'unica cosa che il virus non rovina, forse un luogo, forse solo quello che ci trovi dentro. Non cercarla sul dizionario ma nella busta prima.
+    </p>
+
+    <div class="slots" id="slots" aria-label="Lettere sbloccate"></div>
+    <div class="status" id="status">Seleziona le 8 lettere nell'ordine corretto</div>
+    <div class="grid" id="grid" aria-label="Tessere"></div>
+
+    <div class="actions">
+      <button class="reset" id="resetBtn" type="button">Ricomincia</button>
+    </div>
+
+    <section class="unlock" id="unlock" aria-live="polite">
+      <div class="word">BELLEZZA</div>
+      <p>Circolo Arci Bellezza · Milano. Ora puoi aprire i biglietti finali.</p>
+    </section>
+  </main>
+
+  <script>
+    const TARGET = ["B", "E", "L", "L", "E", "Z", "Z", "A"];
+    const TILES = ["L", "V", "E", "R", "B", "Z", "U", "A", "E", "S", "L", "Z"];
+
+    const slotsEl = document.getElementById("slots");
+    const gridEl = document.getElementById("grid");
+    const statusEl = document.getElementById("status");
+    const unlockEl = document.getElementById("unlock");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let progress = [];
+
+    function renderSlots() {
+      slotsEl.innerHTML = "";
+      for (let i = 0; i < TARGET.length; i++) {
+        const div = document.createElement("div");
+        div.className = "slot" + (progress[i] ? " filled" : "");
+        div.textContent = progress[i] || "·";
+        slotsEl.appendChild(div);
+      }
+    }
+
+    function renderTiles() {
+      gridEl.innerHTML = "";
+      TILES.forEach((letter, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tile";
+        btn.textContent = letter;
+        btn.dataset.index = String(idx);
+        btn.addEventListener("click", () => handlePick(letter, btn));
+        gridEl.appendChild(btn);
+      });
+    }
+
+    function handlePick(letter, btn) {
+      if (progress.length >= TARGET.length) return;
+      const expected = TARGET[progress.length];
+
+      if (letter === expected) {
+        progress.push(letter);
+        btn.classList.add("used");
+        statusEl.classList.remove("error");
+        statusEl.textContent = `Lettera ${progress.length} di ${TARGET.length} confermata`;
+        renderSlots();
+
+        if (progress.length === TARGET.length) {
+          statusEl.textContent = "Decrittazione completata";
+          unlockEl.classList.add("show");
+        }
+      } else {
+        btn.classList.remove("shake");
+        void btn.offsetWidth;
+        btn.classList.add("shake");
+        statusEl.classList.add("error");
+        statusEl.textContent = "Interferenza: non è la lettera successiva";
+      }
+    }
+
+    function resetGame() {
+      progress = [];
+      statusEl.classList.remove("error");
+      statusEl.textContent = "Seleziona le 8 lettere nell'ordine corretto";
+      unlockEl.classList.remove("show");
+      renderSlots();
+      renderTiles();
+    }
+
+    resetBtn.addEventListener("click", resetGame);
+    resetGame();
+  </script>
+</body>
+</html>
